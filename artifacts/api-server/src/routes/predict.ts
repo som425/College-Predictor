@@ -12,25 +12,26 @@ interface PredictionInput {
   instituteType?: string | null;
 }
 
-// Map student category + gender to matching eligible category patterns
-function buildCategoryPatterns(category: string, gender: string): string[] {
-  const cat = category.toUpperCase();
-  const gen = gender.toUpperCase() === "F" ? "F" : "M";
+// Check if a CSV eligible category row applies to a student's category + gender
+// CSV eligible category format: CATEGORY/STATE/GENDER (e.g. OBC/X/M, UR/X/F, EWS/X/M)
+// "X" in state position means any state; gender is M or F
+function categoryMatches(eligibleCategory: string, studentCategory: string, studentGender: string): boolean {
+  const parts = eligibleCategory.toUpperCase().split("/");
+  if (parts.length < 3) return false;
 
-  const patterns: string[] = [];
+  const csvCat = parts[0]; // e.g. OBC, UR, EWS, SC, ST
+  const csvGender = parts[2]; // M or F
 
-  // Primary match: exact category + gender
-  patterns.push(`${cat}/X/${gen}`);
-  // Also check opposite gender (some seats are open)
-  patterns.push(`${cat}/X/M`);
-  patterns.push(`${cat}/X/F`);
+  const sCat = studentCategory.toUpperCase();
+  const sGen = studentGender.toUpperCase() === "F" ? "F" : "M";
 
-  // UR students can compete for all categories
-  if (cat === "UR") {
-    patterns.push("OBC/X/M", "OBC/X/F", "EWS/X/M", "EWS/X/F");
-  }
+  // Category must match exactly (UR students only get UR seats, OBC students get OBC seats)
+  if (csvCat !== sCat) return false;
 
-  return patterns;
+  // Gender must match — CSV gender M or F must equal student gender
+  if (csvGender !== sGen) return false;
+
+  return true;
 }
 
 // Calculate confidence and tier based on rank vs closing rank
@@ -85,18 +86,14 @@ router.post("/predict", (req, res) => {
     return;
   }
 
-  const categoryPatterns = buildCategoryPatterns(body.category, body.gender);
-
   // Filter records to those where the student's rank <= closing rank
-  // and category matches
+  // and category + gender matches the CSV eligible category
   let filtered = allRecords.filter((r) => {
-    // Rank must be within range (can get in)
+    // Rank must be within range (can get in, up to 30% above cutoff for "dream")
     if (rank > r.closingRank * 1.3) return false;
 
-    // Category match — check if eligible category contains a pattern we care about
-    const eligible = r.eligibleCategory.toUpperCase();
-    const matchesCategory = categoryPatterns.some((pat) => eligible.includes(pat.split("/X/")[0]));
-    if (!matchesCategory) return false;
+    // Category + gender must match the CSV eligible category format
+    if (!categoryMatches(r.eligibleCategory, body.category, body.gender)) return false;
 
     // Optional branch filter
     if (body.preferredBranch && body.preferredBranch.trim()) {
@@ -106,12 +103,12 @@ router.post("/predict", (req, res) => {
     }
 
     // Optional FW filter
-    if (body.fw && body.fw !== "N") {
+    if (body.fw && body.fw === "Y") {
       if (r.fw !== "Y") return false;
     }
 
-    // Optional institute type filter
-    if (body.instituteType && body.instituteType.trim()) {
+    // Optional institute type filter — "all" means no filter
+    if (body.instituteType && body.instituteType.trim() && body.instituteType !== "all") {
       if (!r.instituteType.toLowerCase().includes(body.instituteType.toLowerCase())) {
         return false;
       }

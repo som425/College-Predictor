@@ -95,17 +95,11 @@ export function PredictionForm({ onPredict }: PredictionFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="bg-card border-primary/30">
-                      {filters?.categories?.map(c => (
-                        <SelectItem key={c} value={c} className="font-mono">{c}</SelectItem>
-                      )) || (
-                        <>
-                          <SelectItem value="UR" className="font-mono">UR</SelectItem>
-                          <SelectItem value="OBC" className="font-mono">OBC</SelectItem>
-                          <SelectItem value="SC" className="font-mono">SC</SelectItem>
-                          <SelectItem value="ST" className="font-mono">ST</SelectItem>
-                          <SelectItem value="EWS" className="font-mono">EWS</SelectItem>
-                        </>
-                      )}
+                      <SelectItem value="UR" className="font-mono">UR — General / Unreserved</SelectItem>
+                      <SelectItem value="OBC" className="font-mono">OBC — Other Backward Class</SelectItem>
+                      <SelectItem value="EWS" className="font-mono">EWS — Economically Weaker Section</SelectItem>
+                      <SelectItem value="SC" className="font-mono">SC — Scheduled Caste</SelectItem>
+                      <SelectItem value="ST" className="font-mono">ST — Scheduled Tribe</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage className="text-xs font-mono text-destructive" />
