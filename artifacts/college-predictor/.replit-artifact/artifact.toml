@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AI College Predictor"
+version = "1.0.0"
+id = "artifacts/college-predictor"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22871
+
+[services.development]
+run = "pnpm --filter @workspace/college-predictor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/college-predictor", "run", "build" ]
+publicDir = "artifacts/college-predictor/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22871"
+BASE_PATH = "/"

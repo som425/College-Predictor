@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI College Predictor API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: csv
+    description: CSV data management
+  - name: predict
+    description: College prediction
+  - name: colleges
+    description: College data queries
 paths:
   /healthz:
     get:
@@ -24,6 +30,134 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /csv/upload:
+    post:
+      operationId: uploadCsv
+      tags: [csv]
+      summary: Upload CSV cutoff data
+      description: Upload a CSV file with college cutoff data. Parsed automatically and stored in memory.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CsvUploadInput"
+      responses:
+        "200":
+          description: CSV uploaded and parsed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvUploadResult"
+        "400":
+          description: Bad request
+
+  /csv/status:
+    get:
+      operationId: getCsvStatus
+      tags: [csv]
+      summary: Get CSV dataset status
+      description: Returns whether CSV data is loaded and how many records exist
+      responses:
+        "200":
+          description: CSV status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvStatus"
+
+  /predict:
+    post:
+      operationId: predict
+      tags: [predict]
+      summary: Predict colleges
+      description: Given student details, return safe/moderate/dream college recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictionInput"
+      responses:
+        "200":
+          description: Prediction results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResult"
+        "400":
+          description: Bad request
+
+  /colleges:
+    get:
+      operationId: getColleges
+      tags: [colleges]
+      summary: Get all college records
+      description: Returns all loaded college cutoff records with optional filtering
+      parameters:
+        - name: branch
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: instituteType
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of college records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollegeListResult"
+
+  /colleges/filters:
+    get:
+      operationId: getCollegeFilters
+      tags: [colleges]
+      summary: Get available filter options
+      description: Returns unique branches, categories and institute types from loaded data
+      responses:
+        "200":
+          description: Filter options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollegeFilters"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [colleges]
+      summary: Get dataset statistics
+      description: Returns overview stats like total records, unique institutes, branches count
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +168,227 @@ components:
       required:
         - status
 
+    CsvUploadInput:
+      type: object
+      properties:
+        fileName:
+          type: string
+      required:
+        - fileName
+
+    CsvUploadResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        recordCount:
+          type: integer
+        message:
+          type: string
+        preview:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollegeRecord"
+      required:
+        - success
+        - recordCount
+        - message
+
+    CsvStatus:
+      type: object
+      properties:
+        loaded:
+          type: boolean
+        recordCount:
+          type: integer
+        fileName:
+          type: ["string", "null"]
+        uploadedAt:
+          type: ["string", "null"]
+      required:
+        - loaded
+        - recordCount
+
+    CollegeRecord:
+      type: object
+      properties:
+        sNo:
+          type: ["integer", "null"]
+        instituteName:
+          type: string
+        instituteType:
+          type: string
+        fw:
+          type: string
+        branch:
+          type: string
+        openingRank:
+          type: integer
+        closingRank:
+          type: integer
+        eligibleCategory:
+          type: string
+        allottedCategory:
+          type: string
+        totalAllotted:
+          type: ["integer", "null"]
+      required:
+        - instituteName
+        - branch
+        - closingRank
+        - eligibleCategory
+        - allottedCategory
+
+    PredictionInput:
+      type: object
+      properties:
+        rank:
+          type: integer
+          description: JEE Main CRL rank
+        category:
+          type: string
+          description: Student category (UR, OBC, SC, ST, EWS)
+        gender:
+          type: string
+          description: M or F
+        preferredBranch:
+          type: ["string", "null"]
+          description: Preferred branch code (optional)
+        examType:
+          type: ["string", "null"]
+          description: JEE Main, JEE Advanced, etc.
+        fw:
+          type: ["string", "null"]
+          description: FW flag (Y/N)
+        instituteType:
+          type: ["string", "null"]
+          description: Filter by institute type (private, government)
+      required:
+        - rank
+        - category
+        - gender
+
+    PredictionCollegeResult:
+      type: object
+      properties:
+        instituteName:
+          type: string
+        branch:
+          type: string
+        eligibleCategory:
+          type: string
+        allottedCategory:
+          type: string
+        closingRank:
+          type: integer
+        openingRank:
+          type: integer
+        instituteType:
+          type: string
+        confidence:
+          type: integer
+          description: Match confidence 0-100
+        tier:
+          type: string
+          description: safe | moderate | dream
+      required:
+        - instituteName
+        - branch
+        - eligibleCategory
+        - allottedCategory
+        - closingRank
+        - openingRank
+        - confidence
+        - tier
+
+    PredictionResult:
+      type: object
+      properties:
+        safe:
+          type: array
+          items:
+            $ref: "#/components/schemas/PredictionCollegeResult"
+        moderate:
+          type: array
+          items:
+            $ref: "#/components/schemas/PredictionCollegeResult"
+        dream:
+          type: array
+          items:
+            $ref: "#/components/schemas/PredictionCollegeResult"
+        totalMatches:
+          type: integer
+        rank:
+          type: integer
+        category:
+          type: string
+      required:
+        - safe
+        - moderate
+        - dream
+        - totalMatches
+        - rank
+        - category
+
+    CollegeListResult:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollegeRecord"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - records
+        - total
+        - offset
+        - limit
+
+    CollegeFilters:
+      type: object
+      properties:
+        branches:
+          type: array
+          items:
+            type: string
+        categories:
+          type: array
+          items:
+            type: string
+        instituteTypes:
+          type: array
+          items:
+            type: string
+      required:
+        - branches
+        - categories
+        - instituteTypes
+
+    DatasetStats:
+      type: object
+      properties:
+        totalRecords:
+          type: integer
+        uniqueInstitutes:
+          type: integer
+        uniqueBranches:
+          type: integer
+        uniqueCategories:
+          type: integer
+        privateColleges:
+          type: integer
+        govtColleges:
+          type: integer
+        isLoaded:
+          type: boolean
+      required:
+        - totalRecords
+        - uniqueInstitutes
+        - uniqueBranches
+        - uniqueCategories
+        - isLoaded

@@ -1,0 +1,114 @@
+Build a full-stack futuristic AI-style "College Predictor" website.
+
+Project Goal:
+A website where students enter their exam details (JEE Main CRL rank, category, gender, home state, preferred branch, exam type, etc.) and get predicted colleges based on uploaded CSV cutoff data.
+
+Important:
+I will upload my own CSV dataset later, so make the system dynamically read CSV files.
+
+Tech Stack:
+- Frontend: React + TailwindCSS
+- Backend: Node.js + Express
+- CSV Parser: PapaParse or csv-parser
+- Optional: Framer Motion for animations
+- Fully responsive.
+
+UI Theme:
+Create an ultra futuristic cyberpunk / robotic / AI dashboard style UI.
+
+Design Requirements:
+- Dark theme (black, deep blue, neon cyan, purple glow)
+- Robotic / sci-fi interface.
+- Floating animated particles.
+- Floating geometric objects.
+- Moving glowing orbs.
+- Glassmorphism cards.
+- Neon borders.
+- Smooth hover animations.
+- Animated gradient background.
+- HUD dashboard feel.
+- Grid overlay background.
+- Mouse reactive effects.
+- Subtle parallax movement.
+- Loading animations.
+- Tech/AI typography.
+- 3D looking UI components.
+
+Homepage Sections:
+1. Hero section
+   - Large title: "AI College Predictor"
+   - Animated robotic background.
+   - Floating elements.
+   - CTA button.
+
+2. Prediction Form
+Fields:
+- JEE Main CRL Rank
+- Category
+- Gender
+- Home State
+- Preferred Branch
+- Exam Type
+- College Type
+
+3. CSV Upload Panel
+Admin upload section:
+- Upload CSV file.
+- Parse automatically.
+- Show preview table.
+- Save parsed data in memory.
+
+4. Prediction Results Section
+Display:
+- Safe Colleges
+- Moderate Colleges
+- Dream Colleges
+
+Show cards with:
+- College Name
+- Branch
+- Category
+- Closing Rank
+- Match Confidence %
+- Tags.
+
+Logic:
+If student rank <= closing rank:
+show recommendation.
+
+Classification:
+Safe → rank much lower than cutoff.
+Moderate → near cutoff.
+Dream → harder chance.
+
+Extra Features:
+- Search colleges.
+- Filter by branch.
+- Sort results.
+- Export results to PDF.
+- Animated charts.
+- Stats counter animations.
+- Smooth transitions.
+
+Animation Requirements:
+Use many floating animated objects:
+- rotating rings
+- glowing spheres
+- holographic lines
+- moving particles
+- robotic circuit patterns
+- background energy effects
+
+Use Framer Motion heavily.
+
+Code Quality:
+- Clean component structure.
+- Modular code.
+- Ready for future database integration.
+- Comment important sections.
+
+CSV Format Support:
+Assume columns like:
+College,Branch,Category,ClosingRank,HomeState,Gender
+
+Build complete working code.
