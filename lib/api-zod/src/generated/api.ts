@@ -64,8 +64,8 @@ export const PredictBody = zod.object({
   "rank": zod.number().describe('JEE Main CRL rank'),
   "category": zod.string().describe('Student category (UR, OBC, SC, ST, EWS)'),
   "gender": zod.string().describe('M or F'),
+  "round": zod.string().describe('Counselling round (first_round, upgrade_round, second_round)'),
   "preferredBranch": zod.string().nullish().describe('Preferred branch code (optional)'),
-  "examType": zod.string().nullish().describe('JEE Main, JEE Advanced, etc.'),
   "fw": zod.string().nullish().describe('FW flag (Y\/N)'),
   "instituteType": zod.string().nullish().describe('Filter by institute type (private, government)')
 })

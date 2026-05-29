@@ -51,16 +51,13 @@ export interface PredictionInput {
   category: string;
   /** M or F */
   gender: string;
+  /** Counselling round (first_round, upgrade_round, second_round) */
+  round: string;
   /**
      * Preferred branch code (optional)
      * @nullable
      */
   preferredBranch?: string | null;
-  /**
-     * JEE Main, JEE Advanced, etc.
-     * @nullable
-     */
-  examType?: string | null;
   /**
      * FW flag (Y/N)
      * @nullable

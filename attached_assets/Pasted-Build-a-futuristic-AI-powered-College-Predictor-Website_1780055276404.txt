@@ -1,0 +1,162 @@
+Build a futuristic AI-powered **College Predictor Website**.
+
+I will upload **3 separate CSV files** containing counselling cutoff data.
+
+CSV Files:
+
+1. First Round CSV
+2. Upgrade Round CSV
+3. Second Round CSV
+
+The system must automatically support multiple uploaded CSV datasets.
+
+Tech Stack:
+
+* React + TailwindCSS
+* Node.js + Express
+* PapaParse / csv-parser
+* Framer Motion animations
+* Responsive design
+
+UI Theme:
+Create an ultra futuristic robotic / cyberpunk / AI dashboard interface.
+
+Visual Style:
+
+* Dark black + neon cyan + purple glow.
+* Robotic HUD interface.
+* Floating animated objects everywhere.
+* Floating particles.
+* Moving glowing spheres.
+* Holographic lines.
+* Circuit-board patterns.
+* Animated grid background.
+* Glassmorphism panels.
+* Neon borders.
+* Smooth transitions.
+* 3D cyber cards.
+* Mouse reactive animations.
+* Energy wave effects.
+* Sci-fi typography.
+
+Main Form Fields:
+
+* JEE Main CRL Rank
+* Category
+* Gender
+* Home State
+* Preferred Branch
+* College Type
+* Exam Type
+
+NEW FEATURE:
+
+Add counselling round selector:
+
+"Which round do you want prediction for?"
+
+Options:
+
+1. First Round
+2. Upgrade Round
+3. Second Round
+
+UI:
+Use futuristic glowing segmented buttons or animated robotic cards.
+
+CSV Handling Logic:
+
+The system must support **3 uploaded CSV files**.
+
+Example:
+
+first_round.csv
+upgrade_round.csv
+second_round.csv
+
+When user selects:
+
+First Round → read data from first_round.csv
+
+Upgrade Round → read data from upgrade_round.csv
+
+Second Round → read data from second_round.csv
+
+Parse CSV dynamically after upload.
+
+CSV columns may look like:
+
+College,Branch,Category,ClosingRank,HomeState,Gender
+
+Prediction Logic:
+
+If student_rank <= closing_rank:
+recommend college.
+
+Categorization:
+
+Dream College → difficult chance.
+
+Moderate College → medium probability.
+
+Safe College → higher probability.
+
+Results Page:
+
+Display separate sections:
+
+* Safe Colleges
+* Moderate Colleges
+* Dream Colleges
+
+Each result card should show:
+
+* College Name
+* Branch
+* Closing Rank
+* Category
+* Gender
+* Round Name
+* Match Probability %
+* Animated status badge
+
+Add search + filters:
+
+* Search college.
+* Filter branch.
+* Filter category.
+* Sort by rank.
+
+Admin Upload Panel:
+
+Create a clean upload section for uploading:
+
+* First Round CSV
+* Upgrade Round CSV
+* Second Round CSV
+
+Show:
+
+* Upload status.
+* Parsed row count.
+* Preview table.
+
+Animation Requirements:
+
+Heavy futuristic animation usage:
+
+* floating rings
+* rotating cubes
+* holographic panels
+* cyber particles
+* animated neon glow
+* robotic background motion
+* smooth Framer Motion effects
+
+Code Requirements:
+
+* Modular components.
+* Clean folder structure.
+* Commented code.
+* Easy future database integration.
+* Production-ready architecture.

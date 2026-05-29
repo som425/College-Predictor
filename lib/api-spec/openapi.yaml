@@ -251,12 +251,12 @@ components:
         gender:
           type: string
           description: M or F
+        round:
+          type: string
+          description: Counselling round (first_round, upgrade_round, second_round)
         preferredBranch:
           type: ["string", "null"]
           description: Preferred branch code (optional)
-        examType:
-          type: ["string", "null"]
-          description: JEE Main, JEE Advanced, etc.
         fw:
           type: ["string", "null"]
           description: FW flag (Y/N)
@@ -267,6 +267,7 @@ components:
         - rank
         - category
         - gender
+        - round
 
     PredictionCollegeResult:
       type: object

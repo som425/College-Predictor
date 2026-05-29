@@ -1,55 +1,63 @@
-// Pre-load the bundled sample CSV at server startup so the app has data immediately
-import { createReadStream, existsSync } from "fs";
+// Pre-load all 3 bundled CSV files at server startup
+import { readFileSync, existsSync } from "fs";
 import { join } from "path";
-import csv from "csv-parser";
-import { setRecords, type CollegeRecord } from "./csvStore.js";
+import { setRecords, type RoundKey } from "./csvStore.js";
+import { parseCsvBuffer } from "./csvParser.js";
 import { logger } from "./logger.js";
 
-// Path to the attached CSV — resolved from the workspace root (works both in src and dist)
-const CSV_PATH = join(process.cwd(), "../../attached_assets/Arranged_CommonView_1780050013286.csv");
+// Resolve path relative to the workspace root
+const WORKSPACE_ROOT = join(process.cwd(), "../../");
+
+const SEED_FILES: { round: RoundKey; paths: string[]; label: string }[] = [
+  {
+    round: "first_round",
+    label: "First Round",
+    paths: [
+      "attached_assets/Book1(First_Round)_1780055289409.csv",
+      "attached_assets/Arranged_CommonView_1780050013286.csv", // fallback
+    ],
+  },
+  {
+    round: "upgrade_round",
+    label: "Upgrade Round",
+    paths: [
+      "attached_assets/Book1(1st_round_upgrade)_1780055289406.csv",
+    ],
+  },
+  {
+    round: "second_round",
+    label: "Second Round",
+    paths: [
+      "attached_assets/Book1(Second_round)_1780055289410.csv",
+    ],
+  },
+];
 
 export async function seedFromCsv(): Promise<void> {
-  if (!existsSync(CSV_PATH)) {
-    logger.info("No sample CSV found, skipping pre-load");
-    return;
-  }
+  for (const entry of SEED_FILES) {
+    let loaded = false;
 
-  return new Promise((resolve) => {
-    const records: CollegeRecord[] = [];
+    for (const relPath of entry.paths) {
+      const fullPath = join(WORKSPACE_ROOT, relPath);
+      if (!existsSync(fullPath)) continue;
 
-    createReadStream(CSV_PATH)
-      .pipe(csv())
-      .on("data", (row: Record<string, string>) => {
-        const instituteName = row["Institute_Name"] ?? row["College"] ?? "";
-        if (!instituteName) return;
+      try {
+        const buffer = readFileSync(fullPath);
+        const records = await parseCsvBuffer(buffer);
 
-        const record: CollegeRecord = {
-          sNo: parseInt(row["S_No"] ?? "0") || null,
-          instituteName,
-          instituteType: row["Institute_Type"] ?? "private",
-          fw: row["FW"] ?? "N",
-          branch: row["Branch"] ?? "",
-          openingRank: parseInt(row["Opening_Rank"] ?? "0") || 0,
-          closingRank: parseInt(row["Closing_Rank"] ?? "0") || 0,
-          eligibleCategory: row["Eligible_Category"] ?? "UR/X/M",
-          allottedCategory: row["Allotted_Category"] ?? "UR/X/OP",
-          totalAllotted: parseInt(row["Total_Allotted"] ?? "0") || null,
-        };
-
-        if (record.closingRank > 0) {
-          records.push(record);
-        }
-      })
-      .on("end", () => {
         if (records.length > 0) {
-          setRecords(records, "Arranged_CommonView_1780050013286.csv");
-          logger.info({ count: records.length }, "Pre-loaded sample CSV data");
+          setRecords(entry.round, records, relPath.split("/").pop() ?? relPath);
+          logger.info({ round: entry.round, count: records.length, file: relPath }, `Pre-loaded ${entry.label}`);
+          loaded = true;
+          break;
         }
-        resolve();
-      })
-      .on("error", (err: Error) => {
-        logger.error({ err }, "Failed to pre-load sample CSV");
-        resolve();
-      });
-  });
+      } catch (err) {
+        logger.error({ err, round: entry.round, path: relPath }, "Failed to seed CSV");
+      }
+    }
+
+    if (!loaded) {
+      logger.warn({ round: entry.round }, `No CSV data found for ${entry.label}`);
+    }
+  }
 }
