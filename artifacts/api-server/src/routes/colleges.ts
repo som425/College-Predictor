@@ -1,96 +1,103 @@
 import { Router } from "express";
-import { getRecords, getAllRecords, getAllStatus, type RoundKey } from "../lib/csvStore.js";
+import { db } from "@workspace/db";
+import { collegeRecordsTable } from "@workspace/db";
+import { eq, and, ilike, or, sql, asc, desc } from "drizzle-orm";
 
 const router = Router();
 
-const VALID_ROUNDS: RoundKey[] = ["first_round", "upgrade_round", "second_round"];
-
-function getRecordsForRound(round?: string) {
-  if (round && VALID_ROUNDS.includes(round as RoundKey)) {
-    return getRecords(round as RoundKey);
-  }
-  return getAllRecords();
-}
-
-// GET /api/colleges — list records with optional filtering
-router.get("/colleges", (req, res) => {
+// GET /api/colleges — paginated list with filters
+router.get("/colleges", async (req, res) => {
   const { branch, category, instituteType, search, limit = "100", offset = "0", round } = req.query as Record<string, string>;
 
-  let records = getRecordsForRound(round);
-
-  if (branch) {
-    records = records.filter((r) => r.branch.toUpperCase().includes(branch.toUpperCase()));
-  }
-
+  const conditions = [];
+  if (round && round !== "all") conditions.push(eq(collegeRecordsTable.roundType, round));
+  if (branch && branch !== "all") conditions.push(ilike(collegeRecordsTable.branch, `%${branch}%`));
+  if (instituteType && instituteType !== "all") conditions.push(ilike(collegeRecordsTable.instituteType, `%${instituteType}%`));
   if (category) {
-    const cat = category.toUpperCase();
-    records = records.filter((r) => {
-      const ac = r.allottedCategory.toUpperCase();
-      const ec = r.eligibleCategory.toUpperCase();
-      return ac.includes(cat) || ec.includes(cat);
-    });
+    conditions.push(
+      or(
+        ilike(collegeRecordsTable.allottedCategory, `%${category}%`),
+        ilike(collegeRecordsTable.eligibleCategory, `%${category}%`)
+      )!
+    );
   }
-
-  if (instituteType && instituteType !== "all") {
-    records = records.filter((r) => r.instituteType.toLowerCase().includes(instituteType.toLowerCase()));
-  }
-
   if (search) {
-    const q = search.toLowerCase();
-    records = records.filter(
-      (r) =>
-        r.instituteName.toLowerCase().includes(q) ||
-        r.branch.toLowerCase().includes(q) ||
-        r.allottedCategory.toLowerCase().includes(q)
+    const q = `%${search}%`;
+    conditions.push(
+      or(
+        ilike(collegeRecordsTable.instituteName, q),
+        ilike(collegeRecordsTable.branch, q),
+        ilike(collegeRecordsTable.allottedCategory, q)
+      )!
     );
   }
 
-  const total = records.length;
-  const pageOffset = parseInt(offset) || 0;
   const pageLimit = Math.min(parseInt(limit) || 100, 500);
-  const pageRecords = records.slice(pageOffset, pageOffset + pageLimit);
+  const pageOffset = parseInt(offset) || 0;
 
-  res.json({ records: pageRecords, total, offset: pageOffset, limit: pageLimit });
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const [records, totalRes] = await Promise.all([
+    db.select().from(collegeRecordsTable).where(where).limit(pageLimit).offset(pageOffset).orderBy(asc(collegeRecordsTable.closingRank)),
+    db.select({ count: sql<number>`cast(count(*) as int)` }).from(collegeRecordsTable).where(where),
+  ]);
+
+  res.json({ records, total: totalRes[0]?.count ?? 0, offset: pageOffset, limit: pageLimit });
 });
 
-// GET /api/colleges/filters — unique branches, categories, institute types
-router.get("/colleges/filters", (req, res) => {
+// GET /api/colleges/filters — unique branches, categories, institute types from DB
+router.get("/colleges/filters", async (req, res) => {
   const { round } = req.query as Record<string, string>;
-  const records = getRecordsForRound(round);
+  const condition = round && round !== "all" ? eq(collegeRecordsTable.roundType, round) : undefined;
 
-  const branches = [...new Set(records.map((r) => r.branch))].filter(Boolean).sort();
-  const categories = [...new Set(records.map((r) => r.allottedCategory || r.eligibleCategory))].filter(Boolean).sort();
-  const instituteTypes = [...new Set(records.map((r) => r.instituteType))].filter(Boolean).sort();
-
-  res.json({ branches, categories, instituteTypes });
-});
-
-// GET /api/stats — dataset overview statistics
-router.get("/stats", (req, res) => {
-  const { round } = req.query as Record<string, string>;
-  const records = getRecordsForRound(round);
-  const allStatus = getAllStatus();
-
-  const uniqueInstitutes = new Set(records.map((r) => r.instituteName)).size;
-  const uniqueBranches = new Set(records.map((r) => r.branch)).size;
-  const uniqueCategories = new Set(records.map((r) => r.allottedCategory || r.eligibleCategory)).size;
-  const privateColleges = records.filter((r) => r.instituteType?.toLowerCase().includes("private")).length;
-  const govtColleges = records.filter((r) =>
-    r.instituteType?.toLowerCase() === "govt" ||
-    r.instituteType?.toLowerCase().includes("gov") ||
-    r.instituteType?.toLowerCase().includes("nit") ||
-    r.instituteType?.toLowerCase().includes("iit")
-  ).length;
+  const [branches, categories, types] = await Promise.all([
+    db.selectDistinct({ val: collegeRecordsTable.branch }).from(collegeRecordsTable).where(condition).orderBy(asc(collegeRecordsTable.branch)),
+    db.selectDistinct({ val: collegeRecordsTable.allottedCategory }).from(collegeRecordsTable).where(condition).orderBy(asc(collegeRecordsTable.allottedCategory)),
+    db.selectDistinct({ val: collegeRecordsTable.instituteType }).from(collegeRecordsTable).where(condition).orderBy(asc(collegeRecordsTable.instituteType)),
+  ]);
 
   res.json({
-    totalRecords: records.length,
-    uniqueInstitutes,
-    uniqueBranches,
-    uniqueCategories,
-    privateColleges,
-    govtColleges,
-    isLoaded: records.length > 0,
-    roundStatus: allStatus,
+    branches: branches.map((r) => r.val).filter(Boolean),
+    categories: categories.map((r) => r.val).filter(Boolean),
+    instituteTypes: types.map((r) => r.val).filter(Boolean),
+  });
+});
+
+// GET /api/stats — dataset overview from DB
+router.get("/stats", async (req, res) => {
+  const { round } = req.query as Record<string, string>;
+  const condition = round && round !== "all" ? eq(collegeRecordsTable.roundType, round) : undefined;
+
+  const [total, institutes, branches, cats, prvt, govt, roundCounts] = await Promise.all([
+    db.select({ count: sql<number>`cast(count(*) as int)` }).from(collegeRecordsTable).where(condition),
+    db.selectDistinct({ val: collegeRecordsTable.instituteName }).from(collegeRecordsTable).where(condition),
+    db.selectDistinct({ val: collegeRecordsTable.branch }).from(collegeRecordsTable).where(condition),
+    db.selectDistinct({ val: collegeRecordsTable.allottedCategory }).from(collegeRecordsTable).where(condition),
+    db.select({ count: sql<number>`cast(count(*) as int)` }).from(collegeRecordsTable).where(
+      and(condition, ilike(collegeRecordsTable.instituteType, "%private%"))
+    ),
+    db.select({ count: sql<number>`cast(count(*) as int)` }).from(collegeRecordsTable).where(
+      and(condition, ilike(collegeRecordsTable.instituteType, "%govt%"))
+    ),
+    db.select({ roundType: collegeRecordsTable.roundType, count: sql<number>`cast(count(*) as int)` })
+      .from(collegeRecordsTable)
+      .groupBy(collegeRecordsTable.roundType),
+  ]);
+
+  const roundStatus: Record<string, number> = {};
+  for (const r of roundCounts) roundStatus[r.roundType] = r.count;
+
+  res.json({
+    totalRecords: total[0]?.count ?? 0,
+    uniqueInstitutes: institutes.length,
+    uniqueBranches: branches.length,
+    uniqueCategories: cats.length,
+    privateColleges: prvt[0]?.count ?? 0,
+    govtColleges: govt[0]?.count ?? 0,
+    isLoaded: (total[0]?.count ?? 0) > 0,
+    firstRoundCount: roundStatus["first_round"] ?? 0,
+    upgradeRoundCount: roundStatus["upgrade_round"] ?? 0,
+    secondRoundCount: roundStatus["second_round"] ?? 0,
   });
 });
 

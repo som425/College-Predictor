@@ -1,0 +1,218 @@
+UPDATE THE EXISTING AI COLLEGE PREDICTOR WEBSITE.
+
+Add a simple Login + Admin Access system.
+
+### Authentication System
+
+Create a login page.
+
+Fields:
+
+* Email
+* Password
+* Login Button
+
+Behavior:
+
+If user enters email:
+
+**[somthakur043@gmail.com](mailto:somthakur043@gmail.com)**
+
+then open **Admin Dashboard**.
+
+All other users:
+
+Normal user access only.
+
+No complex role system required.
+
+Add:
+
+* Login
+* Logout
+* Session persistence
+* Protected Admin Route
+
+Example:
+
+/login
+/admin
+
+Only admin email can open dashboard.
+
+---
+
+### Admin Dashboard
+
+Create a futuristic robotic admin dashboard.
+
+Dashboard opens only for:
+
+[somthakur043@gmail.com](mailto:somthakur043@gmail.com)
+
+Theme:
+Cyberpunk / AI / Robotic interface.
+
+Dashboard Features:
+
+* View system statistics.
+* View uploaded data.
+* Add new CSV files.
+* Manage records.
+* Search records.
+* Filter by round.
+* Delete records.
+* Edit records.
+
+Analytics cards:
+
+* Total Colleges
+* Total Records
+* First Round Count
+* Upgrade Round Count
+* Second Round Count
+
+Use glowing dashboard cards and animated UI.
+
+---
+
+### CSV Data Handling
+
+IMPORTANT:
+
+Do NOT replace old data.
+
+When I upload another CSV file for any round:
+
+new data should be ADDED to existing data.
+
+Example:
+
+Existing First Round:
+1000 rows
+
+New uploaded file:
+250 rows
+
+Final:
+1250 rows
+
+Apply same logic for:
+
+* First Round
+* Upgrade Round
+* Second Round
+
+No overwrite behavior.
+
+Use persistent database storage.
+
+Preferred:
+
+SQLite / MongoDB / PostgreSQL.
+
+Data should remain saved after refresh or restart.
+
+---
+
+### Database Structure
+
+Create tables:
+
+Users
+
+RoundData
+
+RoundData Fields:
+
+id
+college
+branch
+category
+closingRank
+gender
+homeState
+roundType
+createdAt
+
+---
+
+### Predictor Logic
+
+Users fill:
+
+* Rank
+* Category
+* Gender
+* Home State
+* Branch
+* College Type
+* Round Selection
+
+Round Options:
+
+* First Round
+* Upgrade Round
+* Second Round
+
+System uses selected round dataset.
+
+Logic:
+
+if student_rank <= closing_rank
+
+show recommendations.
+
+Display:
+
+* Safe Colleges
+* Moderate Colleges
+* Dream Colleges
+
+---
+
+### UI Theme
+
+Keep full futuristic robotic design.
+
+Design Elements:
+
+* dark cyber theme
+* neon cyan + purple glow
+* floating particles
+* moving geometric objects
+* holographic lines
+* robotic HUD interface
+* animated grid background
+* glassmorphism
+* Framer Motion animations
+* 3D glowing cards
+
+Website should feel like an advanced AI control panel.
+
+---
+
+### Tech Stack
+
+Frontend:
+React + TailwindCSS
+
+Backend:
+Node.js + Express
+
+Database:
+SQLite / MongoDB / PostgreSQL
+
+CSV Parser:
+PapaParse / csv-parser
+
+Animations:
+Framer Motion
+
+Requirements:
+
+* clean code
+* modular structure
+* reusable components
+* scalable architecture
+* production-ready implementation

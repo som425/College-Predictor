@@ -1,14 +1,15 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Terminal, Database, Home as HomeIcon } from "lucide-react";
+import { Terminal, Database, Home as HomeIcon, LogIn, LogOut, Shield } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
 
   const links = [
     { href: "/", label: "SYSTEM.CORE", icon: HomeIcon },
     { href: "/explore", label: "DATABANKS", icon: Database },
-    { href: "/admin", label: "ROOT_ACCESS", icon: Terminal },
   ];
 
   return (
@@ -26,14 +27,15 @@ export function Navbar() {
               </span>
             </Link>
           </div>
-          <div className="flex gap-1">
+
+          <div className="flex gap-1 items-center">
             {links.map((link) => {
               const isActive = location === link.href;
               return (
                 <Link key={link.href} href={link.href}>
                   <div className={`
                     relative px-4 py-2 flex items-center gap-2 text-sm font-mono transition-colors cursor-pointer
-                    ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary/80'}
+                    ${isActive ? "text-primary" : "text-muted-foreground hover:text-primary/80"}
                   `}>
                     {isActive && (
                       <motion.div
@@ -50,6 +52,58 @@ export function Navbar() {
                 </Link>
               );
             })}
+
+            {/* Admin link — only for admins */}
+            {user?.isAdmin && (
+              <Link href="/admin">
+                <div className={`
+                  relative px-4 py-2 flex items-center gap-2 text-sm font-mono transition-colors cursor-pointer
+                  ${location === "/admin" ? "text-primary" : "text-muted-foreground hover:text-primary/80"}
+                `}>
+                  {location === "/admin" && (
+                    <motion.div
+                      layoutId="navbar-active"
+                      className="absolute inset-0 bg-primary/10 border border-primary/30 rounded"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                    />
+                  )}
+                  <Shield className="w-4 h-4" />
+                  <span>ADMIN</span>
+                </div>
+              </Link>
+            )}
+
+            {/* Auth button */}
+            {user ? (
+              <button
+                onClick={logout}
+                className="flex items-center gap-2 px-4 py-2 font-mono text-sm text-red-400/70 hover:text-red-400 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">LOGOUT</span>
+              </button>
+            ) : (
+              <Link href="/login">
+                <div className={`
+                  relative px-4 py-2 flex items-center gap-2 text-sm font-mono transition-colors cursor-pointer
+                  ${location === "/login" ? "text-primary" : "text-muted-foreground hover:text-primary/80"}
+                `}>
+                  {location === "/login" && (
+                    <motion.div
+                      layoutId="navbar-active"
+                      className="absolute inset-0 bg-primary/10 border border-primary/30 rounded"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                    />
+                  )}
+                  <LogIn className="w-4 h-4" />
+                  <span>LOGIN</span>
+                </div>
+              </Link>
+            )}
           </div>
         </div>
       </div>

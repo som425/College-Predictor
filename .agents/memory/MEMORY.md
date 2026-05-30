@@ -1,0 +1,1 @@
+- [College Predictor Auth & DB Setup](college-predictor-auth.md) — session-based auth with hardcoded admin email; PostgreSQL via Drizzle; additive CSV uploads; seed-on-first-run pattern.
