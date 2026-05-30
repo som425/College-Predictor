@@ -123,11 +123,11 @@ function TierSection({ colleges, tier, searchQuery }: TierSectionProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <AnimatePresence initial={false}>
           {visible.map((c, i) => (
             <ResultCard
-              key={`${c.instituteName}-${c.branch}-${c.allottedCategory}`}
+              key={`${tier}-${i}-${c.instituteName}-${c.branch}-${c.allottedCategory}`}
               college={c}
               index={i}
             />
@@ -178,33 +178,33 @@ export function PredictionResults({ results }: PredictionResultsProps) {
       : results.totalMatches);
 
   return (
-    <div className="w-full max-w-6xl mx-auto mt-12 space-y-8">
+    <div className="w-full max-w-6xl mx-auto mt-8 sm:mt-12 space-y-5 sm:space-y-8">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-primary/30 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-primary/30 pb-4">
         <div>
-          <h3 className="text-2xl font-display font-bold text-primary tracking-widest">
+          <h3 className="text-xl sm:text-2xl font-display font-bold text-primary tracking-widest">
             ANALYSIS_COMPLETE
           </h3>
-          <p className="font-mono text-sm text-muted-foreground mt-0.5">
+          <p className="font-mono text-xs sm:text-sm text-muted-foreground mt-0.5">
             <span className="text-primary font-bold">{totalShown.toLocaleString()}</span>
             {search ? ` of ${results.totalMatches.toLocaleString()} matching` : " total matching"} colleges found
           </p>
         </div>
-        <NeonButton variant="secondary" onClick={() => window.print()} className="!py-2 !px-4 text-xs flex items-center gap-2 no-print">
+        <NeonButton variant="secondary" onClick={() => window.print()} className="self-start sm:self-auto !py-2 !px-3 text-xs flex items-center gap-2 no-print">
           <Download className="w-4 h-4" /> EXPORT
         </NeonButton>
       </div>
 
       {/* Tier summary row */}
-      <div className="grid grid-cols-3 gap-3 font-mono text-xs">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 font-mono">
         {[
-          { label: "SAFE", count: results.safe.length, color: "text-green-400", bg: "bg-green-500/10 border-green-500/30" },
+          { label: "SAFE",     count: results.safe.length,     color: "text-green-400",  bg: "bg-green-500/10 border-green-500/30" },
           { label: "MODERATE", count: results.moderate.length, color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/30" },
-          { label: "DREAM", count: results.dream.length, color: "text-red-400", bg: "bg-red-500/10 border-red-500/30" },
+          { label: "DREAM",    count: results.dream.length,    color: "text-red-400",    bg: "bg-red-500/10 border-red-500/30" },
         ].map((t) => (
-          <div key={t.label} className={`border rounded-lg px-3 py-2 text-center ${t.bg}`}>
-            <div className={`text-2xl font-bold ${t.color}`}>{t.count}</div>
-            <div className="text-muted-foreground tracking-widest">{t.label}</div>
+          <div key={t.label} className={`border rounded-lg px-2 sm:px-3 py-2 sm:py-3 text-center ${t.bg}`}>
+            <div className={`text-xl sm:text-2xl font-bold ${t.color}`}>{t.count}</div>
+            <div className="text-muted-foreground tracking-widest text-[10px] sm:text-xs">{t.label}</div>
           </div>
         ))}
       </div>
@@ -215,10 +215,10 @@ export function PredictionResults({ results }: PredictionResultsProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
           <input
             type="text"
-            placeholder="Search results by college, branch, or category..."
+            placeholder="Search by college, branch or category..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-black/50 border border-primary/30 rounded pl-10 pr-4 py-2.5 font-mono text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors"
+            className="w-full bg-black/50 border border-primary/30 rounded pl-10 pr-16 py-2.5 font-mono text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors"
           />
           {search && (
             <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground font-mono text-xs">
